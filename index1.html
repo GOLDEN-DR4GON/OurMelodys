@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>🎵 Our Playlist | For You, Kunjah 🎵</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffe4f0 0%, #ffd6e8 50%, #ffc8e0 100%);
+      font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Inter', sans-serif;
+      padding: 16px;
+      position: relative;
+      overflow-x: hidden;
+      transition: all 0.3s ease;
+    }
+
+    @keyframes floatSoft {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0.4; }
+      100% { transform: translateY(-20vh) rotate(15deg); opacity: 0; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+
+    .floating-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .soft-particle {
+      position: absolute;
+      font-size: 1rem;
+      animation: floatSoft 12s linear infinite;
+      color: #ffb8d0;
+      opacity: 0.4;
+    }
+
+    /* Password Screen */
+    .password-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ffe4f0, #ffd6e8);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.5s ease;
+    }
+
+    .password-container {
+      max-width: 380px;
+      width: 90%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 2rem;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(255, 105, 180, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.8);
+      animation: fadeIn 0.5s ease;
+    }
+
+    .lock-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      animation: gentlePulse 1.5s infinite;
+    }
+
+    .password-container h2 {
+      color: #ff6b9d;
+      margin-bottom: 0.5rem;
+      font-size: 1.5rem;
+    }
+
+    .password-container p {
+      color: #ff8eb5;
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+    }
+
+    .password-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #ffc0d5;
+      border-radius: 60px;
+      font-size: 1rem;
+      outline: none;
+      background: rgba(255, 255, 255, 0.9);
+      color: #ff6b9d;
+      text-align: center;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      transition: all 0.2s;
+    }
+
+    .password-input:focus {
+      border-color: #ff6b9d;
+      box-shadow: 0 0 0 3px rgba(255, 105, 157, 0.2);
+    }
+
+    .password-btn {
+      background: linear-gradient(135deg, #ff8eb5, #ff6b9d);
+      border: none;
+      padding: 12px 28px;
+      border-radius: 60px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    .password-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(255, 105, 157, 0.4);
+    }
+
+    .error-msg {
+      color: #ff6b9d;
+      font-size: 0.75rem;
+      margin-top: 0.5rem;
+      display: none;
+    }
+
+    /* Main Player (hidden initially) */
+    .player-container {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      border-radius: 2rem;
+      box-shadow: 0 20px 50px rgba(255, 105, 180, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.8);
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+      display: none;
+      animation: slideUp 0.6s ease;
+    }
+
+    .header {
+      padding: 1.5rem 1.5rem 1rem;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.7);
+      border-bottom: 1px solid rgba(255, 180, 210, 0.4);
+    }
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #ff6b9d, #ff8eb5, #ffb8d6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .header p {
+      color: #ff8eb5;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+    .playlist-id {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(255, 150, 180, 0.2);
+      padding: 5px 16px;
+      border-radius: 40px;
+      font-size: 0.65rem;
+      color: #ff6b9d;
+      font-family: monospace;
+    }
+
+    /* Special Message Box */
+    .message-box {
+      margin: 1rem 1.2rem 0;
+      padding: 1rem 1.2rem;
+      background: linear-gradient(135deg, rgba(255, 200, 220, 0.3), rgba(255, 180, 210, 0.2));
+      border-radius: 1.2rem;
+      border-left: 4px solid #ff8eb5;
+      backdrop-filter: blur(4px);
+    }
+    .message-label {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      color: #ff8eb5;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .message-content {
+      font-size: 0.95rem;
+      color: #ff6b9d;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .message-heart {
+      display: inline-block;
+      animation: gentlePulse 1.5s infinite;
+      margin-right: 4px;
+    }
+
+    .control-bar {
+      margin: 1.2rem 1.2rem 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 80px;
+      padding: 10px 18px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 180, 210, 0.5);
+    }
+    .ctrl-btn {
+      background: rgba(255, 150, 180, 0.15);
+      border: 1px solid #ffc0d5;
+      color: #ff6b9d;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-btn:hover {
+      background: #ff8eb5;
+      color: white;
+      border-color: #ffb8d0;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 105, 157, 0.3);
+    }
+    .ctrl-btn:active {
+      transform: translateY(1px);
+    }
+    .volume-container {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 150, 180, 0.1);
+      padding: 5px 15px;
+      border-radius: 50px;
+    }
+    .volume-container span {
+      font-size: 0.75rem;
+      color: #ff6b9d;
+    }
+    input[type="range"] {
+      width: 90px;
+      height: 4px;
+      -webkit-appearance: none;
+      background: #ffd0e0;
+      border-radius: 5px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      background: #ff8eb5;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 5px #ffb8d0;
+      border: none;
+    }
+
+    .video-section {
+      padding: 0 1.2rem 1rem;
+    }
+    .video-wrapper {
+      position: relative;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      background: #ffe4f0;
+      box-shadow: 0 10px 30px rgba(255, 105, 157, 0.1);
+    }
+    .video-frame {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      height: 0;
+      background: #ffd6e8;
+    }
+    .video-frame iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .fullscreen-btn {
+      position: absolute;
+      bottom: 15px;
+      right: 15px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid #ffc0d5;
+      color: #ff6b9d;
+      padding: 8px 16px;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    .fullscreen-btn:hover {
+      background: #ff8eb5;
+      color: white;
+    }
+
+    .now-playing {
+      padding: 0.8rem 1.2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border-top: 1px solid rgba(255, 180, 210, 0.4);
+      background: rgba(255, 255, 255, 0.7);
+    }
+    .play-icon {
+      background: rgba(255, 150, 180, 0.2);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .track-details {
+      flex: 1;
+    }
+    .track-label {
+      font-size: 0.6rem;
+      letter-spacing: 2px;
+      color: #ff8eb5;
+      text-transform: uppercase;
+    }
+    .track-name {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #ff6b9d;
+      word-break: break-word;
+    }
+
+    .update-note {
+      text-align: center;
+      padding: 0.5rem 1rem 1rem;
+      font-size: 0.65rem;
+      color: #ffb8d0;
+      border-top: 1px solid rgba(255, 180, 210, 0.3);
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Popup Modal */
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+ backdrop-filter: blur(5px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .popup-modal {
+      max-width: 400px;
+      width: 85%;
+      background: linear-gradient(135deg, #fff0f5, #ffe4f0);
+      border-radius: 2rem;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(255, 105, 157, 0.3);
+      animation: fadeIn 0.4s ease;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .popup-icon {
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .popup-modal h3 {
+      color: #ff6b9d;
+      font-size: 1.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .popup-message {
+      color: #ff8eb5;
+      font-size: 1rem;
+      line-height: 1.5;
+      margin: 1rem 0;
+    }
+
+    .popup-btn {
+      background: linear-gradient(135deg, #ff8eb5, #ff6b9d);
+      border: none;
+      padding: 10px 28px;
+      border-radius: 60px;
+      color: white;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .popup-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 5px 15px rgba(255, 105, 157, 0.4);
+    }
+
+    .video-wrapper:-webkit-full-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+    }
+    .video-wrapper:-webkit-full-screen .video-frame {
+      padding-bottom: 0;
+      height: 100%;
+    }
+    .video-wrapper:fullscreen {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+    }
+    .video-wrapper:fullscreen .video-frame {
+      padding-bottom: 0;
+      height: 100%;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .ctrl-btn { padding: 6px 14px; font-size: 0.7rem; }
+      .fullscreen-btn { padding: 6px 12px; font-size: 0.65rem; }
+      .header h1 { font-size: 1.4rem; }
+      .control-bar { gap: 8px; padding: 10px 12px; }
+      .volume-container { padding: 3px 10px; }
+      input[type="range"] { width: 65px; }
+      .message-content { font-size: 0.85rem; }
+      .popup-modal h3 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="floating-bg" id="floatingBg"></div>
+
+<!-- Password Screen -->
+<div class="password-screen" id="passwordScreen">
+  <div class="password-container">
+    <div class="lock-icon">🔐💖</div>
+    <h2>Welcome Back</h2>
+    <p>enter the magic word to unlock</p>
+    <input type="password" class="password-input" id="passwordInput" placeholder="type here..." autocomplete="off">
+    <button class="password-btn" id="unlockBtn">✨ Unlock ✨</button>
+    <div class="error-msg" id="errorMsg">💕 that's not it... try again 💕</div>
+  </div>
+</div>
+
+<!-- Popup Modal -->
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup-modal">
+    <div class="popup-icon">💌💖💌</div>
+    <h3>For You, Kunjah ✨</h3>
+    <div class="popup-message">
+      You made it! 🌸<br><br>
+      This playlist is all yours — every song, every beat, every moment.<br>
+      I made this just for you. Hope you love every second of it. 💕<br><br>
+      More updates coming soon... stay tuned, Kunjah! 🎵
+    </div>
+    <button class="popup-btn" id="closePopupBtn">🎧 Let's Go 🎧</button>
+  </div>
+</div>
+
+<!-- Main Player -->
+<div class="player-container" id="playerContainer">
+  <div class="header">
+    <h1>🎵 Our Playlist 🎵</h1>
+    <p>for you, Kunjah — every song, our moment</p>
+    <div class="playlist-id">📀 playlist: PLwbSG3TIwDw5OM-DUBHUc4_x8gsRxgn3b</div>
+  </div>
+
+  <div class="message-box">
+    <div class="message-label">✨ FOR YOU, KUNJAH ✨</div>
+    <div class="message-content">
+      <span class="message-heart">💖</span> 
+      This playlist is yours. Every beat, every melody — made just for you. 
+      Enjoy every moment! 🎧
+      <span class="message-heart">💖</span>
+    </div>
+  </div>
+
+  <div class="control-bar">
+    <button class="ctrl-btn" id="playBtn">▶️ Play</button>
+    <button class="ctrl-btn" id="pauseBtn">⏸️ Pause</button>
+    <button class="ctrl-btn" id="nextBtn">⏩ Next</button>
+    <button class="ctrl-btn" id="prevBtn">⏪ Prev</button>
+    <div class="volume-container">
+      <span>🔊</span>
+      <input type="range" id="volumeSlider" min="0" max="100" value="70">
+      <span id="volumeValue">70%</span>
+    </div>
+    <button class="ctrl-btn" id="muteBtn">🔇 Mute</button>
+  </div>
+
+  <div class="video-section">
+    <div class="video-wrapper" id="videoWrapper">
+      <div class="video-frame" id="frameHolder">
+        <iframe id="youtubePlayer" src="https://www.youtube-nocookie.com/embed/VNg556FUOUs?list=PLwbSG3TIwDw5OM-DUBHUc4_x8gsRxgn3b&enablejsapi=1&autoplay=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="width:100%; height:100%;"></iframe>
+      </div>
+      <button class="fullscreen-btn" id="fullscreenBtn">⛶ Fullscreen</button>
+    </div>
+  </div>
+
+  <div class="now-playing">
+    <div class="play-icon">🎧</div>
+    <div class="track-details">
+      <div class="track-label">NOW PLAYING</div>
+      <div class="track-name" id="currentTrack">ready — tap play, Kunjah 🎵</div>
+    </div>
+  </div>
+
+  <div class="update-note">
+    🚀 more updates coming soon — stay tuned, Kunjah ✨
+  </div>
+</div>
+
+<script>
+  (function() {
+    const password = "love you";
+    let currentIframe = null;
+    
+    // DOM elements
+    const passwordScreen = document.getElementById('passwordScreen');
+    const playerContainer = document.getElementById('playerContainer');
+    const popupOverlay = document.getElementById('popupOverlay');
+    const passwordInput = document.getElementById('passwordInput');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const errorMsg = document.getElementById('errorMsg');
+    const closePopupBtn = document.getElementById('closePopupBtn');
+    
+    const frameHolder = document.getElementById('frameHolder');
+    const videoWrapper = document.getElementById('videoWrapper');
+    const currentTrackSpan = document.getElementById('currentTrack');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const volumeValue = document.getElementById('volumeValue');
+    
+    // Generate floating particles
+    function generateFloating() {
+      const container = document.getElementById('floatingBg');
+      if (!container) return;
+      for (let i = 0; i < 35; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('soft-particle');
+        particle.innerHTML = ['✦', '✧', '○', '◯', '·', '•', '❀', '✿', '💫', '✨', '💖'][Math.floor(Math.random() * 11)];
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDuration = 10 + Math.random() * 15 + 's';
+        particle.style.animationDelay = Math.random() * 12 + 's';
+        particle.style.fontSize = 0.7 + Math.random() * 1.2 + 'rem';
+        container.appendChild(particle);
+      }
+    }
+    generateFloating();
+    
+    function showMessage(msg) {
+      let toast = document.createElement('div');
+      toast.innerText = msg;
+      toast.style.position = 'fixed';
+      toast.style.bottom = '90px';
+      toast.style.left = '50%';
+      toast.style.transform = 'translateX(-50%)';
+      toast.style.background = 'rgba(255, 255, 255, 0.95)';
+      toast.style.backdropFilter = 'blur(12px)';
+      toast.style.color = '#ff6b9d';
+      toast.style.padding = '8px 20px';
+      toast.style.borderRadius = '50px';
+      toast.style.zIndex = '1000';
+      toast.style.fontSize = '0.75rem';
+      toast.style.fontWeight = '500';
+      toast.style.border = '1px solid #ffc0d5';
+      toast.style.boxShadow = '0 5px 15px rgba(255,105,157,0.1)';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 1500);
+    }
+    
+    function sendCommand(command, value) {
+      const iframe = document.getElementById('youtubePlayer');
+      if (!iframe || !iframe.contentWindow) {
+        return false;
+      }
+      try {
+        let message = null;
+        switch(command) {
+          case 'play': message = JSON.stringify({ event: 'command', func: 'playVideo' }); break;
+          case 'pause': message = JSON.stringify({ event: 'command', func: 'pauseVideo' }); break;
+          case 'next': message = JSON.stringify({ event: 'command', func: 'nextVideo' }); break;
+          case 'prev': message = JSON.stringify({ event: 'command', func: 'previousVideo' }); break;
+          case 'mute': message = JSON.stringify({ event: 'command', func: 'mute' }); break;
+          case 'volume': message = JSON.stringify({ event: 'command', func: 'setVolume', args: [Math.min(100, Math.max(0, parseInt(value)))] }); break;
+        }
+        if (message) { 
+          iframe.contentWindow.postMessage(message, '*'); 
+          return true; 
+        }
+      } catch(e) { console.warn(e); }
+      return false;
+    }
+    
+    function toggleFullscreen() {
+      if (!videoWrapper) return;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (videoWrapper.requestFullscreen) {
+          videoWrapper.requestFullscreen();
+        } else if (videoWrapper.webkitRequestFullscreen) {
+          videoWrapper.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    }
+    
+    function initPlayer() {
+      currentIframe = document.getElementById('youtubePlayer');
+      setTimeout(() => {
+        if (currentIframe) {
+          let vol = parseInt(volumeSlider.value);
+          sendCommand('volume', vol);
+        }
+      }, 1000);
+    }
+    
+    // Password check function
+    function checkPassword() {
+      const enteredPassword = passwordInput.value.toLowerCase().trim();
+      if (enteredPassword === password) {
+        // Hide password screen
+        passwordScreen.style.display = 'none';
+        // Show main player
+        playerContainer.style.display = 'block';
+        // Show popup message
+        popupOverlay.style.display = 'flex';
+        // Initialize player
+        initPlayer();
+        showMessage("🎵 Welcome, Kunjah! Your playlist is ready 🎵");
+      } else {
+        errorMsg.style.display = 'block';
+        passwordInput.value = '';
+        passwordInput.focus();
+        setTimeout(() => {
+          errorMsg.style.display = 'none';
+        }, 2000);
+      }
+    }
+    
+    // Close popup
+    function closePopup() {
+      popupOverlay.style.display = 'none';
+      showMessage("💖 Enjoy the music, Kunjah! 💖");
+    }
+    
+    // Event listeners
+    unlockBtn.onclick = checkPassword;
+    passwordInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') checkPassword();
+    });
+    closePopupBtn.onclick = closePopup;
+    
+    playBtn.onclick = () => { sendCommand('play'); showMessage('▶️ Playing — enjoy, Kunjah'); };
+    pauseBtn.onclick = () => { sendCommand('pause'); showMessage('⏸️ Paused — come back soon'); };
+    nextBtn.onclick = () => { sendCommand('next'); showMessage('⏩ Next track'); };
+    prevBtn.onclick = () => { sendCommand('prev'); showMessage('⏪ Previous track'); };
+    muteBtn.onclick = () => { sendCommand('mute'); showMessage('🔇 Muted'); };
+    volumeSlider.oninput = () => {
+      let val = volumeSlider.value;
+      volumeValue.innerText = val + '%';
+      if (currentIframe) sendCommand('volume', val);
+    };
+    fullscreenBtn.onclick = toggleFullscreen;
+    
+    document.addEventListener('fullscreenchange', updateFullscreenBtn);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+    function updateFullscreenBtn() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        fullscreenBtn.innerHTML = '✖ Exit';
+      } else {
+        fullscreenBtn.innerHTML = '⛶ Fullscreen';
+      }
+    }
+  })();
+</script>
+</body>
+</html>
